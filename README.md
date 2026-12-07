@@ -1,6 +1,6 @@
 # UpPhone – Phone Farm Shopee Video Uploader
 
-> **Phiên bản mới nhất:** **`v1.0.18`** – sửa triệt để lỗi văng app đột ngột `Qt FATAL: QThread: Destroyed while thread is still running` (quản lý tập trung vòng đời mọi luồng nền qua `crash_guard`, kiểm tra cả `isRunning()` & `wait(0)`, bảo vệ tín hiệu muộn trên hộp thoại và thoát tiến trình an toàn), gia cố kiểm tra biên bộ nhớ/ngưỡng gói `scrcpy-server`, và sửa lỗi `KeyError` giao diện (`MultiSerialComboBox`, `AppsScriptCodeDialog`).
+> **Phiên bản mới nhất:** **`v1.0.19`** – loại bỏ hoàn toàn phụ thuộc ứng dụng **Clipper** (`ca.zgrs.clipper`): `SETCLIPBOARD`/`PASTE` nhập trực tiếp qua **ADBKeyboard**, còn `GETCLIPBOARD` đọc 4 tầng ưu tiên kênh `scrcpy` (`TYPE_GET_CLIPBOARD` ~10–30 ms) → `cmd clipboard` / `service call` → fallback **ADBKeyboard**, đồng thời vẫn tương thích 100% các file workflow JSON cũ.
 
 ## Cài đặt & Cập nhật
 ### Cách 1: Dành cho người dùng (File cài đặt 1 chạm)
@@ -126,8 +126,8 @@
 ### Ghi chú về node
 - **XPATH**: chờ tới khi thấy phần tử (tối đa *Chờ tối đa*), sau đó chạm vào giữa phần tử.
 - **CLICKIMAGE**: tìm ảnh mẫu trên màn hình bằng OpenCV, khớp ≥ ngưỡng thì chạm.
-- **SETCLIPBOARD / PASTE**: dùng app **Clipper** (`ca.zgrs.clipper`) nếu máy có cài.
-  - Không có Clipper: PASTE gõ nội dung bằng ADBKeyboard.
+- **SETCLIPBOARD / PASTE**: không cần app Clipper; nội dung tiếng Việt có dấu / emoji được nhập trực tiếp qua **ADBKeyboard**.
+- **GETCLIPBOARD**: đọc clipboard không cần Clipper (ưu tiên kênh `scrcpy` đang kết nối → `cmd clipboard` / `service call` → fallback dán qua **ADBKeyboard**).
 - **DELETEFILE**: không cho xóa thư mục hệ thống/gốc (`/sdcard`, `DCIM/Camera`...).
 - **SWITCHACCOUNT**: tự động tìm tài khoản `{{ID}}` trên màn hình *Đổi tài khoản* (nếu dòng chứa `Hiện tại` thì bấm quay lại vì đã đúng kênh, nếu là kênh khác thì bấm chuyển tài khoản).
 - **VERIFYCHANNEL**: kiểm tra tên kênh đang đăng nhập trên màn hình khớp với cột `ID` trước khi tiếp tục, giúp tránh đăng nhầm kênh.
