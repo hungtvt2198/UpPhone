@@ -1,6 +1,6 @@
 # UpPhone – Phone Farm Shopee Video Uploader
 
-> **Phiên bản mới nhất:** **`v1.0.19`** – loại bỏ hoàn toàn phụ thuộc ứng dụng **Clipper** (`ca.zgrs.clipper`): `SETCLIPBOARD`/`PASTE` nhập trực tiếp qua **ADBKeyboard**, còn `GETCLIPBOARD` đọc 4 tầng ưu tiên kênh `scrcpy` (`TYPE_GET_CLIPBOARD` ~10–30 ms) → `cmd clipboard` / `service call` → fallback **ADBKeyboard**, đồng thời vẫn tương thích 100% các file workflow JSON cũ.
+> **Phiên bản mới nhất:** **`v1.0.20`** – sửa triệt để lỗi lấy link video bị trùng/lệch 1 bước khi up liên tiếp nhiều video (tự xóa clipboard trước nút copy, đợi sự kiện clipboard mới & chặn link trùng), bật đồng bộ clipboard điện thoại → máy tính khi copy thủ công / `Ctrl+C` trong màn lớn **Phone control**, bổ sung xóa toàn bộ clipboard cho node **`DELETEFILE`** sau khi đăng xong video, và thêm tab **Kênh TikTok** (quản lý kênh đăng nhập Chrome profile riêng mở mặc định **TikTok Studio**).
 
 ## Cài đặt & Cập nhật
 ### Cách 1: Dành cho người dùng (File cài đặt 1 chạm)
@@ -17,14 +17,15 @@
 ## Giao diện (Soft Fluent – Light / Dark Mode)
 - Màn hình khởi động tối giản đồng bộ giao diện Sáng / Tối; nút chuyển **Light / Dark Mode** nằm ngay phía trên nút **Update** ở thanh trái (Light Mode đạt độ tương phản cao, tách biệt rõ từng thẻ & bảng).
 - Hộp thoại tải bản cập nhật và trình cài đặt **`UpPhone_Setup.exe`** thiết kế đồng bộ Soft Fluent, hiển thị dung lượng, tốc độ tải (`MB/s`), thời gian ước tính và tiến độ trực quan.
-- Thanh icon bên trái chuyển giữa 5 trang:
+- Thanh icon bên trái chuyển giữa 6 trang:
 
 | Icon | Trang | Nội dung |
 |---|---|---|
-| ☰ | **Dữ liệu** | Bảng các dòng Excel (Pill Badge trạng thái trực quan), chạy / hẹn giờ / dừng / xóa |
+| ☰ | **Dữ liệu** | Bảng các dòng Excel / Google Sheet (Pill Badge trạng thái trực quan), chạy / hẹn giờ / dừng / xóa |
 | 🖧 | **Thiết bị đã kết nối** | Danh sách máy trong `adb devices` kèm thẻ thống kê trực tuyến `USB / WiFi`, ghi chú, Mirror |
-| 📱 | **Phone control** | Lưới màn hình trực tiếp ~0 ms (tự kết nối lại khi rớt mạng) & điều khiển nhóm 20+ máy mượt mà |
+| 📱 | **Phone control** | Lưới màn hình trực tiếp ~0 ms (tự kết nối lại khi rớt mạng), đồng bộ clipboard 2 chiều PC ↔ điện thoại & điều khiển nhóm 20+ máy mượt mà |
 | ⚡ | **Workflow** | Thiết kế workflow dạng node (đường nối Orthogonal góc vuông 90° kèm 4 nhóm màu ngữ nghĩa) |
+| 🎵 | **Kênh TikTok** | Quản lý nhiều kênh TikTok đăng nhập qua Chrome profile riêng trong thư mục ứng dụng (mặc định mở TikTok Studio) |
 | 🕘 | **Nhật ký chung** | Log của tất cả các máy |
 
 ### Trang Dữ liệu
@@ -127,8 +128,8 @@
 - **XPATH**: chờ tới khi thấy phần tử (tối đa *Chờ tối đa*), sau đó chạm vào giữa phần tử.
 - **CLICKIMAGE**: tìm ảnh mẫu trên màn hình bằng OpenCV, khớp ≥ ngưỡng thì chạm.
 - **SETCLIPBOARD / PASTE**: không cần app Clipper; nội dung tiếng Việt có dấu / emoji được nhập trực tiếp qua **ADBKeyboard**.
-- **GETCLIPBOARD**: đọc clipboard không cần Clipper (ưu tiên kênh `scrcpy` đang kết nối → `cmd clipboard` / `service call` → fallback dán qua **ADBKeyboard**).
-- **DELETEFILE**: không cho xóa thư mục hệ thống/gốc (`/sdcard`, `DCIM/Camera`...).
+- **GETCLIPBOARD**: đọc clipboard không cần Clipper (ưu tiên kênh `scrcpy` `clipboard_autosync=true` → `cmd clipboard` / `service call` → fallback dán qua **ADBKeyboard**); tự động xóa clipboard Android trước nút bấm copy liền trước và chặn link trùng với các video đã lấy trước đó trong cùng phiên.
+- **DELETEFILE**: không cho xóa thư mục hệ thống/gốc (`/sdcard`, `DCIM/Camera`...) và mặc định tự động xóa sạch toàn bộ clipboard (`clearClipboard=True`) sau khi xóa file video để tránh video tiếp theo bị dán trùng clipboard của video trước.
 - **SWITCHACCOUNT**: tự động tìm tài khoản `{{ID}}` trên màn hình *Đổi tài khoản* (nếu dòng chứa `Hiện tại` thì bấm quay lại vì đã đúng kênh, nếu là kênh khác thì bấm chuyển tài khoản).
 - **VERIFYCHANNEL**: kiểm tra tên kênh đang đăng nhập trên màn hình khớp với cột `ID` trước khi tiếp tục, giúp tránh đăng nhầm kênh.
 
